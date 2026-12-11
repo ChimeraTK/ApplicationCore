@@ -127,16 +127,16 @@ struct FixtureWithPollAndPushInput {
   ~FixtureWithPollAndPushInput();
 
   template<typename T>
-  auto read(ChimeraTK::DummyRegisterRawAccessor& accessor);
+  auto read(ChimeraTK::DummyRegisterRawAccessor<int32_t>& accessor);
 
   template<typename T>
-  auto read(ChimeraTK::DummyRegisterRawAccessor&& accessor);
+  auto read(ChimeraTK::DummyRegisterRawAccessor<int32_t>&& accessor);
 
   template<typename T>
-  void write(ChimeraTK::DummyRegisterRawAccessor& accessor, T value);
+  void write(ChimeraTK::DummyRegisterRawAccessor<int32_t>& accessor, T value);
 
   template<typename T>
-  void write(ChimeraTK::DummyRegisterRawAccessor&& accessor, T value);
+  void write(ChimeraTK::DummyRegisterRawAccessor<int32_t>&& accessor, T value);
 
   bool isDeviceInError();
 
@@ -149,10 +149,10 @@ struct FixtureWithPollAndPushInput {
   ChimeraTK::ScalarRegisterAccessor<int> status, status2;
   ChimeraTK::VoidRegisterAccessor deviceBecameFunctional;
   ChimeraTK::ScalarRegisterAccessor<std::string> message;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummyRegister;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummyRegister2;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummyRegister3;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummy2Register;
+  ChimeraTK::DummyRegisterRawAccessor<int32_t> exceptionDummyRegister;
+  ChimeraTK::DummyRegisterRawAccessor<int32_t> exceptionDummyRegister2;
+  ChimeraTK::DummyRegisterRawAccessor<int32_t> exceptionDummyRegister3;
+  ChimeraTK::DummyRegisterRawAccessor<int32_t> exceptionDummy2Register;
 
   ChimeraTK::ScalarPushInput<int>& pushVariable{application.group1.pushModule.reg1.pushInput};
   ChimeraTK::ScalarPollInput<int>& pollVariable{application.group1.pollModule.pollInput};
@@ -284,7 +284,7 @@ bool FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecon
 template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
 template<typename T>
 auto FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::read(
-    ChimeraTK::DummyRegisterRawAccessor& accessor) {
+    ChimeraTK::DummyRegisterRawAccessor<int32_t>& accessor) {
   auto lock = accessor.getBufferLock();
   return static_cast<T>(accessor);
 }
@@ -294,7 +294,7 @@ auto FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecon
 template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
 template<typename T>
 auto FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::read(
-    ChimeraTK::DummyRegisterRawAccessor&& accessor) {
+    ChimeraTK::DummyRegisterRawAccessor<int32_t>&& accessor) {
   read<T>(accessor);
 }
 
@@ -303,7 +303,7 @@ auto FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecon
 template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
 template<typename T>
 void FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::write(
-    ChimeraTK::DummyRegisterRawAccessor& accessor, T value) {
+    ChimeraTK::DummyRegisterRawAccessor<int32_t>& accessor, T value) {
   auto lock = accessor.getBufferLock();
   accessor = static_cast<int32_t>(value);
 }
@@ -313,7 +313,7 @@ void FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecon
 template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
 template<typename T>
 void FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::write(
-    ChimeraTK::DummyRegisterRawAccessor&& accessor, T value) {
+    ChimeraTK::DummyRegisterRawAccessor<int32_t>&& accessor, T value) {
   write(accessor, value);
 }
 
