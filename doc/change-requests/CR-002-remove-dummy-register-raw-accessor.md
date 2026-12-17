@@ -17,7 +17,8 @@ Status: PLANNED
 - Registers stay the same: device 1 `REG1`, `REG2`, `REG3`, device 2 `REG1`.
 - Register access stays a direct memory access, unaffected by the simulated
   exceptions (`throwExceptionOpen`, `throwExceptionRead`,
-  `throwExceptionWrite`) and by the read-only flag of `REG1`.
+  `throwExceptionWrite`) and by the read-only flag of `REG1`, with the
+  backend's storage lock held around each access.
 - Values, map files and test behaviour stay unchanged.
 
 ## Specifications
@@ -31,13 +32,18 @@ Status: PLANNED
 - Register names are `REG1`, `REG2`, `REG3`; the `DUMMY_WRITEABLE` alias is
   not needed, as the non-raw accessor ignores the read-only flag and writes
   the register memory directly.
-- The deprecated `getBufferLock()` calls are dropped; the non-raw accessor
-  locks internally.
+- The `getBufferLock()` calls stay: the non-raw accessor does not lock
+  internally, and every direct element access must be guarded by the
+  backend's storage lock obtained through `getBufferLock()`. This applies to
+  the `write` helper and to the direct element accesses in
+  `testExceptionHandling.cc`.
 - The unused `read<T>` helpers (both overloads) are removed.
 - The `write` helper keeps its name and call sites, taking
-  `ChimeraTK::DummyRegisterAccessor<int>&` and `int`.
-- The two `getBufferLock()` checks in `testExceptionHandling.cc` (B_3_2_3)
-  lose the lock.
+  `ChimeraTK::DummyRegisterAccessor<int>&` and `int`, and holds
+  `getBufferLock()` while accessing the register.
+- In `testExceptionHandling.cc`, the two `getBufferLock()` checks (B_3_2_3)
+  keep their lock, and the direct element accesses that currently read a
+  member without a lock are wrapped in `getBufferLock()` as well.
 - The fixture includes stay unchanged; `ChimeraTK/DummyRegisterAccessor.h`
   declares the non-raw accessor as well.
 - All four registers are 32 bit with 0 fractional bits, so the fixed-point
