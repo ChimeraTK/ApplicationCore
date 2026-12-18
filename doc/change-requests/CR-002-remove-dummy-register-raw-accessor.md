@@ -1,8 +1,10 @@
 # CR-002: Remove DummyRegisterRawAccessor from the test fixture
 
-Synopsis: Replace `ChimeraTK::DummyRegisterRawAccessor` in the shared test
-fixture by the non-raw `ChimeraTK::DummyRegisterAccessor`. This removes the
-raw dummy backdoor and its now mandatory explicit template argument.
+Synopsis: Refactoring: Replace `ChimeraTK::DummyRegisterRawAccessor` in the
+shared test fixture `FixtureWithPollAndPushInput` by the non-raw
+`ChimeraTK::DummyRegisterAccessor`. `DummyRegisterRawAccessor` is now a class
+template requiring an explicit element type, so dropping it also removes the
+raw dummy backdoor and that explicit argument.
 
 Status: PLANNED
 
@@ -25,47 +27,38 @@ Status: PLANNED
 
 - Affected: `tests/include/fixtures.h`,
   `tests/executables_src/testExceptionHandling.cc`.
-- The members carry a short comment stating their purpose: preset and verify
-  device registers independently of the simulated device exceptions.
 - Fixture members are constructed from `deviceBackend.get()` and
-  `deviceBackend2.get()` with module `""` and the register name.
+  `deviceBackend2.get()` with module `""` and the register name. The non-raw
+  accessors hold non-owning pointers, so `deviceBackend` and `deviceBackend2`
+  must stay declared before the four members.
 - Register names are `REG1`, `REG2`, `REG3`; the `DUMMY_WRITEABLE` alias is
   not needed, as the non-raw accessor ignores the read-only flag and writes
   the register memory directly.
-- The `getBufferLock()` calls stay: the non-raw accessor does not lock
-  internally, and every direct element access must be guarded by the
-  backend's storage lock obtained through `getBufferLock()`. This applies to
-  the `write` helper and to the direct element accesses in
-  `testExceptionHandling.cc`.
-- The unused `read<T>` helpers (both overloads) are removed.
-- The `write` helper keeps its name and call sites, taking
-  `ChimeraTK::DummyRegisterAccessor<int>&` and `int`, and holds
-  `getBufferLock()` while accessing the register.
-- In `testExceptionHandling.cc`, the two `getBufferLock()` checks (B_3_2_3)
-  keep their lock, and the direct element accesses that currently read a
-  member without a lock are wrapped in `getBufferLock()` as well.
-- The fixture includes stay unchanged; `ChimeraTK/DummyRegisterAccessor.h`
-  declares the non-raw accessor as well.
-- All four registers are 32 bit with 0 fractional bits, so the fixed-point
-  conversion of the non-raw accessor is the identity and the used test
-  values stay valid.
-- The `getBufferLock()` calls in `testInitialValueSpecD8.cc` are out of
-  scope.
+- In `FixtureWithPollAndPushInput` (`tests/include/fixtures.h`), the unused
+  `read<T>` helpers (both overloads) and the rvalue `write` overloads are
+  removed. The remaining `write` helper is a non-template taking
+  `ChimeraTK::DummyRegisterAccessor<int>&` and `int`, keeps its name and call
+  sites, holds `getBufferLock()` and assigns `value`.
+- The `write` helper and every direct read of the four members in
+  `testExceptionHandling.cc` hold the lock from `getBufferLock()` around the
+  access. This includes the `operator[]` reads and the `int` conversion of a
+  member at the assertions in B_2_3_5, B_3_2_3 and B_4_1.
+- The raw accessor skips the fixed-point conversion of the non-raw accessor.
+  All four registers are 32 bit with 0 fractional bits in the map, so that
+  conversion is the identity and the integer test values remain valid.
 
 ### Alternatives considered
 
-- Front-door accessors for the write members (with `REG1.DUMMY_WRITEABLE`
-  suffix) and non-raw accessors for the read members: the read members
-  cannot use the front door, because B_3_2_3 checks the register content
-  while `throwExceptionRead` is set, where a front-door read throws.
-  Mixing both flavours in one fixture gives no benefit.
+- Device-catalogue accessors (with the `REG1.DUMMY_WRITEABLE` suffix) for
+  the write members and non-raw accessors for the read members: the read
+  members cannot use the device catalogue, because B_3_2_3 checks the
+  register content while `throwExceptionRead` is set and such a read throws.
+  Mixing the two accessor kinds in one fixture gives no benefit.
 - Explicit template argument for the raw accessor
   (`DummyRegisterRawAccessor<int32_t>`): keeps the raw backdoor and its
   skipped conversion, which the fixture does not need.
 
 ## Test plan
 
-- No new tests; the change is inside the test fixture.
-- `testExceptionHandling`, the only user of the four members, builds and
-  passes unchanged.
-- `testVersionPropagation`, which compiles the fixture, builds unchanged.
+- `tests/executables_src/testExceptionHandling.cc` (modified): builds and
+  passes with the added lock guards.
