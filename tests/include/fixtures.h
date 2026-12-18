@@ -126,17 +126,7 @@ struct FixtureWithPollAndPushInput {
 
   ~FixtureWithPollAndPushInput();
 
-  template<typename T>
-  auto read(ChimeraTK::DummyRegisterRawAccessor& accessor);
-
-  template<typename T>
-  auto read(ChimeraTK::DummyRegisterRawAccessor&& accessor);
-
-  template<typename T>
-  void write(ChimeraTK::DummyRegisterRawAccessor& accessor, T value);
-
-  template<typename T>
-  void write(ChimeraTK::DummyRegisterRawAccessor&& accessor, T value);
+  void write(ChimeraTK::DummyRegisterAccessor<int>& accessor, int value);
 
   bool isDeviceInError();
 
@@ -149,10 +139,10 @@ struct FixtureWithPollAndPushInput {
   ChimeraTK::ScalarRegisterAccessor<int> status, status2;
   ChimeraTK::VoidRegisterAccessor deviceBecameFunctional;
   ChimeraTK::ScalarRegisterAccessor<std::string> message;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummyRegister;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummyRegister2;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummyRegister3;
-  ChimeraTK::DummyRegisterRawAccessor exceptionDummy2Register;
+  ChimeraTK::DummyRegisterAccessor<int> exceptionDummyRegister;
+  ChimeraTK::DummyRegisterAccessor<int> exceptionDummyRegister2;
+  ChimeraTK::DummyRegisterAccessor<int> exceptionDummyRegister3;
+  ChimeraTK::DummyRegisterAccessor<int> exceptionDummy2Register;
 
   ChimeraTK::ScalarPushInput<int>& pushVariable{application.group1.pushModule.reg1.pushInput};
   ChimeraTK::ScalarPollInput<int>& pollVariable{application.group1.pollModule.pollInput};
@@ -186,10 +176,8 @@ FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers,
       ChimeraTK::BackendFactory::getInstance().createBackend(DummyApplication::ExceptionDummyCDD2))),
   deviceBackend3(boost::dynamic_pointer_cast<ChimeraTK::ExceptionDummy>(
       ChimeraTK::BackendFactory::getInstance().createBackend(DummyApplication::ExceptionDummyCDD3))),
-  exceptionDummyRegister(deviceBackend->getRawAccessor("", "REG1.DUMMY_WRITEABLE")),
-  exceptionDummyRegister2(deviceBackend->getRawAccessor("", "REG2")),
-  exceptionDummyRegister3(deviceBackend->getRawAccessor("", "REG3")),
-  exceptionDummy2Register(deviceBackend2->getRawAccessor("", "REG1.DUMMY_WRITEABLE")) {
+  exceptionDummyRegister(deviceBackend.get(), "", "REG1"), exceptionDummyRegister2(deviceBackend.get(), "", "REG2"),
+  exceptionDummyRegister3(deviceBackend.get(), "", "REG3"), exceptionDummy2Register(deviceBackend2.get(), "", "REG1") {
   try {
     deviceBackend2->throwExceptionOpen = breakSecondDeviceAtStart;
 
@@ -282,39 +270,10 @@ bool FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecon
 /**********************************************************************************************************************/
 
 template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
-template<typename T>
-auto FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::read(
-    ChimeraTK::DummyRegisterRawAccessor& accessor) {
-  auto lock = accessor.getBufferLock();
-  return static_cast<T>(accessor);
-}
-
-/**********************************************************************************************************************/
-
-template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
-template<typename T>
-auto FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::read(
-    ChimeraTK::DummyRegisterRawAccessor&& accessor) {
-  read<T>(accessor);
-}
-
-/**********************************************************************************************************************/
-
-template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
-template<typename T>
 void FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::write(
-    ChimeraTK::DummyRegisterRawAccessor& accessor, T value) {
+    ChimeraTK::DummyRegisterAccessor<int>& accessor, int value) {
   auto lock = accessor.getBufferLock();
-  accessor = static_cast<int32_t>(value);
-}
-
-/**********************************************************************************************************************/
-
-template<bool enableTestFacility, bool addInitHandlers, bool breakSecondDeviceAtStart>
-template<typename T>
-void FixtureWithPollAndPushInput<enableTestFacility, addInitHandlers, breakSecondDeviceAtStart>::write(
-    ChimeraTK::DummyRegisterRawAccessor&& accessor, T value) {
-  write(accessor, value);
+  accessor = value;
 }
 
 /**********************************************************************************************************************/

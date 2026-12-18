@@ -674,7 +674,10 @@ namespace Tests::testExceptionHandling {
     deviceBecameFunctional.read();
 
     // check result (must be immediately present, so don't use CHECK_EQUAL_TIMEOUT!)
-    BOOST_CHECK_EQUAL(exceptionDummyRegister2[0], 987);
+    {
+      auto lock = exceptionDummyRegister2.getBufferLock();
+      BOOST_CHECK_EQUAL(exceptionDummyRegister2[0], 987);
+    }
   }
 
   /********************************************************************************************************************/
@@ -786,8 +789,14 @@ namespace Tests::testExceptionHandling {
 
     // check that values are not yet written to the device
     usleep(10000);
-    BOOST_CHECK_NE(exceptionDummyRegister2[0], 803);
-    BOOST_CHECK_NE(exceptionDummyRegister3[0], 802);
+    {
+      auto lock = exceptionDummyRegister2.getBufferLock();
+      BOOST_CHECK_NE(exceptionDummyRegister2[0], 803);
+    }
+    {
+      auto lock = exceptionDummyRegister3.getBufferLock();
+      BOOST_CHECK_NE(exceptionDummyRegister3[0], 802);
+    }
 
     // recover device for reading/opening but not yet for writing
     initHandler1Called = false;
@@ -798,8 +807,14 @@ namespace Tests::testExceptionHandling {
     // wait until the write exception has been thrown
     deviceBackend->throwExceptionCounter = 0;
     CHECK_TIMEOUT(deviceBackend->throwExceptionCounter > 0, 10000);
-    BOOST_CHECK_NE(exceptionDummyRegister2[0], 803);
-    BOOST_CHECK_NE(exceptionDummyRegister3[0], 802);
+    {
+      auto lock = exceptionDummyRegister2.getBufferLock();
+      BOOST_CHECK_NE(exceptionDummyRegister2[0], 803);
+    }
+    {
+      auto lock = exceptionDummyRegister3.getBufferLock();
+      BOOST_CHECK_NE(exceptionDummyRegister3[0], 802);
+    }
 
     // check that write attempt has happened after initialisation handlers are called
     BOOST_CHECK(initHandler1Called);
@@ -919,7 +934,10 @@ namespace Tests::testExceptionHandling {
 
     outputVariable2 = 103;
     outputVariable2.write();
-    BOOST_CHECK_EQUAL(int(exceptionDummyRegister2), 103);
+    {
+      auto lock = exceptionDummyRegister2.getBufferLock();
+      BOOST_CHECK_EQUAL(int(exceptionDummyRegister2), 103);
+    }
 
     // make sure test is effective (device2 is still in error condition)
     status2.readLatest();

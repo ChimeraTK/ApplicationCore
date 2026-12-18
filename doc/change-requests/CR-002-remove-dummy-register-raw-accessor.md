@@ -6,7 +6,7 @@ shared test fixture `FixtureWithPollAndPushInput` by the non-raw
 template requiring an explicit element type, so dropping it also removes the
 raw dummy backdoor and that explicit argument.
 
-Status: READY TO IMPLEMENT
+Status: IMPLEMENTED
 
 ## Requirements
 
@@ -62,3 +62,11 @@ Status: READY TO IMPLEMENT
 
 - `tests/executables_src/testExceptionHandling.cc` (modified): builds and
   passes with the added lock guards.
+
+## Deferred issue
+
+- DI-1 [ACCEPTED] src/Application.cc Application::shutdown() calls
+  getPythonModuleManager().deinit() without the #ifdef
+  CHIMERATK_APPLICATION_CORE_WITH_PYTHON guard used for the member and elsewhere
+  in the file, so a build without pybind11 fails to compile; outside this change
+  and not fixed.
