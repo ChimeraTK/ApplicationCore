@@ -6,7 +6,7 @@ shared test fixture `FixtureWithPollAndPushInput` by the non-raw
 template requiring an explicit element type, so dropping it also removes the
 raw dummy backdoor and that explicit argument.
 
-Status: READY TO TEST
+Status: TESTS PASSED
 
 ## Requirements
 
